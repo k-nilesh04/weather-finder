@@ -159,7 +159,7 @@ function setMapLayer(layer) {
   document.querySelectorAll("[data-layer]").forEach(b=>b.classList.toggle("active",b.dataset.layer===layer));
   if(!currentWeather)return;
   const tileNames={clouds:"cloud",precipitation:"precip",temperature:"temp"};
-  const url=`https://api.weatherapi.com/v1/maptiles/${tileNames[layer]}/${currentWeather.location.lat}/${currentWeather.location.lon}/{z}/{x}/{y}.png?key=${API_KEY}`;
+  const url=`https://api.weatherapi.com/v1/maptiles/${tileNames[layer]}/{z}/{x}/{y}.png?key=${API_KEY}`;
   mapLayers[layer]=L.tileLayer(url,{opacity:.55});
   mapLayers[layer].on("tileerror",()=>{if(map.hasLayer(mapLayers[layer])){map.removeLayer(mapLayers[layer]);toast("Weather map overlays may not be enabled for this API plan.");}});
   mapLayers[layer].addTo(map);
