@@ -39,19 +39,27 @@ function aqiInfo(index) {
 }
 function applyTemperatureTheme(celsius) {
   const section = document.querySelector(".search-section");
-  const status = $("statusMessage");
   const themes = ["weather-temp-freezing","weather-temp-cold","weather-temp-cool","weather-temp-mild","weather-temp-warm","weather-temp-hot","weather-temp-extreme"];
+  const palettes = [
+    ["#4b97ce","#194c75","#f5fbff","#d9efff"],
+    ["#498ebe","#1e4b6c","#f4faff","#d5eafa"],
+    ["#459da4","#1c5b63","#f2fffd","#d3f3ef"],
+    ["#699d79","#305b49","#f7fff8","#e0f1e2"],
+    ["#cc9143","#774c25","#fffaf1","#f8e6ca"],
+    ["#d36943","#7d2f2b","#fff8f4","#ffe0d5"],
+    ["#bc454d","#631f34","#fff7f8","#ffdfe5"]
+  ];
+  const index = celsius < 0 ? 0 : celsius < 10 ? 1 : celsius < 18 ? 2 : celsius < 25 ? 3 : celsius < 32 ? 4 : celsius < 40 ? 5 : 6;
+  const [start,end,ink,muted] = palettes[index];
   section.classList.remove(...themes);
-  let theme;
-  if (celsius < 0) theme = themes[0];
-  else if (celsius < 10) theme = themes[1];
-  else if (celsius < 18) theme = themes[2];
-  else if (celsius < 25) theme = themes[3];
-  else if (celsius < 32) theme = themes[4];
-  else if (celsius < 40) theme = themes[5];
-  else theme = themes[6];
-  section.classList.add(theme);
-  status.classList.add("temperature-status");
+  section.classList.add(themes[index]);
+  section.style.setProperty("--temp-ink",ink);
+  section.style.setProperty("--temp-muted",muted);
+  section.style.background = `linear-gradient(115deg,${start},${end})`;
+  section.style.borderColor = start;
+  section.style.boxShadow = `0 14px 38px rgba(0,0,0,.18),0 0 30px ${start}55`;
+  section.dataset.temperature = String(Math.round(celsius));
+  section.setAttribute("aria-label",`Weather search area themed for ${Math.round(celsius)} degrees Celsius`);
 }
 function renderCurrent(data) {
   const c=data.current, loc=data.location, today=data.forecast.forecastday[0], astro=today?.astro||{};
@@ -124,7 +132,14 @@ async function fetchWeather(query, addRecent=true) {
     currentWeather=data; currentPlaceKey=`${data.location.name}, ${data.location.country}`;
     renderCurrent(data); els.dashboard.hidden=false; showStatus(`Weather loaded for ${currentPlaceKey}.`);
     updateFavoriteButton(); if(addRecent) addToRecent(currentPlaceKey);
-    updateMap(data.location.lat,data.location.lon,currentPlaceKey); refreshIcons();
+    initMap();
+    if (map) {
+      requestAnimationFrame(() => {
+        map.invalidateSize(true);
+        updateMap(data.location.lat,data.location.lon,currentPlaceKey);
+      });
+    }
+    refreshIcons();
   } catch(err) { showStatus(err.message,true); toast(err.message); }
   finally { els.search.disabled=false; els.search.innerHTML='Search <i data-lucide="arrow-up-right"></i>'; refreshIcons(); }
 }
@@ -153,9 +168,18 @@ function renderChips() {
 }
 function refreshIcons(){ if(window.lucide) window.lucide.createIcons(); }
 function initMap() {
-  if(!window.L || map)return;
-  map=L.map("map",{scrollWheelZoom:false}).setView([22.9734,78.6569],4);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+  const mapElement = $("map");
+  if (!mapElement || map) return;
+  if (!window.L) {
+    mapElement.innerHTML = '<div class="map-fallback">The map library could not load. Check your connection and refresh the page.</div>';
+    return;
+  }
+  map = L.map(mapElement,{scrollWheelZoom:false, preferCanvas:true}).setView([20,0],2);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom:19,
+    crossOrigin:true
+  }).addTo(map);
   map.on("click",async e=>{
     const {lat,lng}=e.latlng;
     if(marker)map.removeLayer(marker);
@@ -205,4 +229,4 @@ if(localStorage.getItem("wf-theme")==="light")document.body.classList.add("light
 $("unitLabel").textContent="°"+unit.toUpperCase();
 if(document.body.classList.contains("light"))els.themeToggle.innerHTML='<i data-lucide="sun"></i>';
 renderChips();refreshIcons();
-window.addEventListener("load",()=>{initMap();if(map&&currentWeather)updateMap(currentWeather.location.lat,currentWeather.location.lon,currentPlaceKey);});
+// The map is initialized after the dashboard becomes visible so Leaflet measures its container correctly.
