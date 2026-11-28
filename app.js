@@ -40,26 +40,21 @@ function aqiInfo(index) {
 function applyTemperatureTheme(celsius) {
   const section = document.querySelector(".search-section");
   const themes = ["weather-temp-freezing","weather-temp-cold","weather-temp-cool","weather-temp-mild","weather-temp-warm","weather-temp-hot","weather-temp-extreme"];
-  const palettes = [
-    ["#4b97ce","#194c75","#f5fbff","#d9efff"],
-    ["#498ebe","#1e4b6c","#f4faff","#d5eafa"],
-    ["#459da4","#1c5b63","#f2fffd","#d3f3ef"],
-    ["#699d79","#305b49","#f7fff8","#e0f1e2"],
-    ["#cc9143","#774c25","#fffaf1","#f8e6ca"],
-    ["#d36943","#7d2f2b","#fff8f4","#ffe0d5"],
-    ["#bc454d","#631f34","#fff7f8","#ffdfe5"]
-  ];
+  const darkPalettes = [["#397eaf","#173d61","#f7fcff","#d9efff"],["#397fa7","#204b6b","#f7fbff","#dceefa"],["#287f83","#174d55","#f3fffd","#d0f1ec"],["#39764f","#244d39","#f6fff7","#d9efdd"],["#a96b27","#67401f","#fffaf2","#f8e6c9"],["#b94f32","#6f2925","#fff8f4","#ffe0d5"],["#a93649","#5b1f35","#fff7f8","#ffdee5"]];
+  const lightPalettes = [["#d9efff","#b8d9f2","#173b58","#315b78"],["#dceefa","#bddced","#173b58","#315b78"],["#d8f2ef","#b6e0dc","#174b4d","#326b68"],["#e1f2df","#c6e4c5","#244b32","#426b4b"],["#fff0d5","#f4d4a7","#634019","#815b2d"],["#ffe3d8","#f3c1ae","#682d20","#884b38"],["#ffe0e7","#efbac7","#642538","#874256"]];
   const index = celsius < 0 ? 0 : celsius < 10 ? 1 : celsius < 18 ? 2 : celsius < 25 ? 3 : celsius < 32 ? 4 : celsius < 40 ? 5 : 6;
-  const [start,end,ink,muted] = palettes[index];
+  const light = document.body.classList.contains("light");
+  const [startColor,endColor,ink,muted] = (light ? lightPalettes : darkPalettes)[index];
   section.classList.remove(...themes);
   section.classList.add(themes[index]);
   section.style.setProperty("--temp-ink",ink);
   section.style.setProperty("--temp-muted",muted);
-  section.style.background = `linear-gradient(115deg,${start},${end})`;
-  section.style.borderColor = start;
-  section.style.boxShadow = `0 14px 38px rgba(0,0,0,.18),0 0 30px ${start}55`;
+  section.style.background = "linear-gradient(115deg," + startColor + "," + endColor + ")";
+  section.style.borderColor = light ? ink + "33" : startColor + "99";
+  section.style.boxShadow = light ? "0 12px 30px rgba(35,65,90,.10),0 0 24px " + startColor + "66" : "0 14px 38px rgba(0,0,0,.18),0 0 30px " + startColor + "55";
   section.dataset.temperature = String(Math.round(celsius));
-  section.setAttribute("aria-label",`Weather search area themed for ${Math.round(celsius)} degrees Celsius`);
+  section.dataset.colorMode = light ? "light" : "dark";
+  section.setAttribute("aria-label","Weather search area themed for " + Math.round(celsius) + " degrees Celsius");
 }
 function renderCurrent(data) {
   const c=data.current, loc=data.location, today=data.forecast.forecastday[0], astro=today?.astro||{};
@@ -220,7 +215,7 @@ els.suggestions.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.clas
 document.addEventListener("click",e=>{if(!e.target.closest(".search-box"))els.suggestions.innerHTML="";});
 els.favorite.addEventListener("click",toggleFavorite);
 els.unitToggle.addEventListener("click",changeUnit);
-els.themeToggle.addEventListener("click",()=>{document.body.classList.toggle("light");const light=document.body.classList.contains("light");localStorage.setItem("wf-theme",light?"light":"dark");els.themeToggle.innerHTML=light?'<i data-lucide="sun"></i>':'<i data-lucide="moon"></i>';refreshIcons();});
+els.themeToggle.addEventListener("click",()=>{document.body.classList.toggle("light");const light=document.body.classList.contains("light");localStorage.setItem("wf-theme",light?"light":"dark");els.themeToggle.innerHTML=light?'<i data-lucide="sun"></i>':'<i data-lucide="moon"></i>';if(currentWeather)applyTemperatureTheme(currentWeather.current.temp_c);refreshIcons();});
 $("locationBtn").addEventListener("click",useLocation);
 $("clearRecent").addEventListener("click",()=>{recents=[];localStorage.setItem("wf-recents","[]");renderChips();});
 document.querySelectorAll("[data-layer]").forEach(b=>b.addEventListener("click",()=>setMapLayer(b.dataset.layer)));
