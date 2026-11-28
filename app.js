@@ -37,8 +37,25 @@ function aqiInfo(index) {
   if (n<=4) return [n,"Unhealthy","Everyone may begin to experience health effects"];
   return [n,"Very unhealthy","Health alert: reduce outdoor exposure"];
 }
+function applyTemperatureTheme(celsius) {
+  const section = document.querySelector(".search-section");
+  const status = $("statusMessage");
+  const themes = ["weather-temp-freezing","weather-temp-cold","weather-temp-cool","weather-temp-mild","weather-temp-warm","weather-temp-hot","weather-temp-extreme"];
+  section.classList.remove(...themes);
+  let theme;
+  if (celsius < 0) theme = themes[0];
+  else if (celsius < 10) theme = themes[1];
+  else if (celsius < 18) theme = themes[2];
+  else if (celsius < 25) theme = themes[3];
+  else if (celsius < 32) theme = themes[4];
+  else if (celsius < 40) theme = themes[5];
+  else theme = themes[6];
+  section.classList.add(theme);
+  status.classList.add("temperature-status");
+}
 function renderCurrent(data) {
   const c=data.current, loc=data.location, today=data.forecast.forecastday[0], astro=today?.astro||{};
+  applyTemperatureTheme(c.temp_c);
   $("cityName").textContent = `${loc.name}, ${loc.country}`;
   $("localtime").textContent = `${loc.region ? loc.region+" · " : ""}${loc.localtime}`;
   $("updatedAt").textContent = `UPDATED ${c.last_updated || ""}`;
