@@ -1,94 +1,126 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Weather Finder.</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="Weather Finder — live weather, forecasts, air quality and weather maps.">
+  <title>Weather Finder — Live Weather</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
-    <body>
-        <div id="sbkuch">
-            <header id="header">
-                <h1 id="headerText1">Weather Finder</h1>
-                <h1 id="headerText2">.</h1>
-            </header>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Weather Finder home"><span class="brand-mark"><i data-lucide="cloud-sun"></i></span><span>weather<span class="brand-accent">finder</span></span></a>
+      <div class="topbar-actions">
+        <span class="live-indicator"><span></span> LIVE WEATHER</span>
+        <button class="icon-button" id="unitToggle" title="Switch temperature unit" aria-label="Switch temperature unit"><span id="unitLabel">°C</span><i data-lucide="arrow-left-right"></i></button>
+        <button class="icon-button" id="themeToggle" title="Toggle theme" aria-label="Toggle theme"><i data-lucide="moon"></i></button>
+      </div>
+    </header>
 
-            <nav id="navbar">
-                <div class="input-wrapper">
-                    <input type="text" id="cityInput" placeholder="Enter City Name" required>
-                    <div id="suggestions"></div>
-                </div>
-                <button id="searchBtn" type="button">Search</button>
-            </nav>
+    <main>
+      <section class="intro">
+        <p class="eyebrow">YOUR WEATHER, REIMAGINED</p>
+        <h1>Know the sky.<br><span>Plan your day.</span></h1>
+        <p class="intro-copy">Real-time conditions, air quality and forecasts for places around the world.</p>
+      </section>
 
-            <main id="main">
-                <div id="content">
-                    <div id="cardBox1" class="cardBox">
-                        <div id="cityName">
-                            <h2></h2>    
-                        </div>
-                        <div class="icon">
-                            <img id="weatherIcon" src="" alt="weatherIcon">
-                        </div>
-                    </div>
+      <section class="search-section" aria-label="Find a city">
+        <div class="search-box">
+          <i data-lucide="search"></i>
+          <input id="cityInput" type="search" placeholder="Search city, region or ZIP code…" autocomplete="off" aria-label="Search city">
+          <button id="clearSearch" class="clear-search" type="button" aria-label="Clear search" hidden><i data-lucide="x"></i></button>
+          <div id="suggestions" class="suggestions" role="listbox"></div>
+        </div>
+        <button id="searchBtn" class="primary-button" type="button">Search <i data-lucide="arrow-up-right"></i></button>
+        <button id="locationBtn" class="secondary-button" type="button" title="Use my current location"><i data-lucide="locate-fixed"></i><span>My location</span></button>
+      </section>
+      <p id="statusMessage" class="status-message" role="status" aria-live="polite">Search for a city to explore its weather.</p>
 
-                    <div class="forecast-container" id="forecast-container"></div>
-
-                    <div id="cardBox2" class="cardBox">
-                        <div id="info1" class="card">
-                            <h1 class="info" id="heading-content">🔴 Live Report</h1><br>
-                            <h3 class="info" id="temperature"></h3>
-                            <h3 class="info" id="condition"></h3>
-                            <h3 class="info" id="windSpeed"></h3>
-                            <h3 class="info" id="pm2_5"></h3>
-                        </div>
-                        <div id="info2" class="card">
-                            <h1 class="info" id="1">🔴 Live Report</h1><br>
-                            <h3 class="info" id="chance_of_rain"></h3>
-                            <h3 class="info" id="precip_mm"></h3>
-                            <h3 class="info" id="humidity"></h3>
-                            <h3 class="info" id="localtime"></h3>
-                        </div>
-                    </div>
-                </div>
-            </main>
-            <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
-
-            <div id="map">
-            </div>
-
-            <footer class="footer">
-                <div class="footer-content">
-                    <div class="footer-left">
-                    <p>© 2026 All rights reserved.</p>
-                    <p class="tagline"> Built with ☀️ and ☕ by K Nilesh.</p>
-                    </div>
-
-                    <div class="footer-center">
-                    <p>Data provided by <a href="https://www.weatherapi.com/docs/" target="_blank" rel="noreferrer">WeatherAPI</a></p>
-                    <p class="tech-stack">HTML • CSS • JavaScript</p>
-                    </div>
-
-                    <div class="footer-right">
-                        <div><a href="https://github.com/k-nilesh04" target="_blank" rel="noreferrer">GitHub Repo</a></div>
-                        <div class="link2"><a href="https://www.linkedin.com/in/k-nilesh04/" target="_blank" rel="noreferrer">LinkedIn</a></div>
-                    </div>
-                </div>
-            </footer>
-
+      <section id="weatherDashboard" class="dashboard" hidden>
+        <div class="dashboard-heading">
+          <div><p class="eyebrow">CURRENT CONDITIONS</p><h2 id="cityName">—</h2><p id="localtime" class="muted">—</p></div>
+          <div class="heading-actions"><button id="favoriteBtn" class="icon-button favorite-button" aria-label="Add to favorites" title="Add to favorites"><i data-lucide="star"></i></button><span id="updatedAt" class="updated-label"></span></div>
         </div>
 
-        <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-        <script src="app.js" defer></script>
-    </body>
+        <div class="hero-grid">
+          <article class="current-card panel">
+            <div class="current-top"><span class="pill"><span class="pulse"></span> RIGHT NOW</span><span id="conditionBadge" class="condition-badge">—</span></div>
+            <div class="current-main">
+              <div><div class="temperature"><span id="temperature">—</span><sup id="temperatureUnit">°C</sup></div><p id="condition" class="condition-text">—</p><p id="feelsLike" class="feels-like">Feels like —</p></div>
+              <img id="weatherIcon" class="hero-weather-icon" src="" alt="">
+            </div>
+            <div class="current-meta"><span><i data-lucide="sunrise"></i><span id="sunrise">Sunrise —</span></span><span><i data-lucide="sunset"></i><span id="sunset">Sunset —</span></span></div>
+          </article>
+
+          <article class="highlights panel">
+            <div class="section-heading"><div><p class="eyebrow">AT A GLANCE</p><h3>Today's highlights</h3></div><i data-lucide="activity"></i></div>
+            <div class="metrics-grid">
+              <div class="metric"><span class="metric-icon"><i data-lucide="droplets"></i></span><div><span class="metric-label">Humidity</span><strong id="humidity">—</strong></div></div>
+              <div class="metric"><span class="metric-icon"><i data-lucide="wind"></i></span><div><span class="metric-label">Wind</span><strong id="windSpeed">—</strong></div></div>
+              <div class="metric"><span class="metric-icon"><i data-lucide="cloud-rain"></i></span><div><span class="metric-label">Rain chance</span><strong id="chanceOfRain">—</strong></div></div>
+              <div class="metric"><span class="metric-icon"><i data-lucide="gauge"></i></span><div><span class="metric-label">Pressure</span><strong id="pressure">—</strong></div></div>
+              <div class="metric"><span class="metric-icon"><i data-lucide="eye"></i></span><div><span class="metric-label">Visibility</span><strong id="visibility">—</strong></div></div>
+              <div class="metric"><span class="metric-icon"><i data-lucide="sun"></i></span><div><span class="metric-label">UV index</span><strong id="uvIndex">—</strong></div></div>
+            </div>
+          </article>
+        </div>
+
+        <section class="section-block panel">
+          <div class="section-heading"><div><p class="eyebrow">THE NEXT 24 HOURS</p><h3>Hourly forecast</h3></div><span class="subtle-label">LOCAL TIME</span></div>
+          <div id="hourlyForecast" class="hourly-scroll"></div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-heading standalone-heading"><div><p class="eyebrow">PLAN AHEAD</p><h3>7-day forecast</h3></div></div>
+          <div id="forecast-container" class="forecast-grid"></div>
+        </section>
+
+        <div class="lower-grid">
+          <section class="panel air-panel">
+            <div class="section-heading"><div><p class="eyebrow">BREATHE EASY</p><h3>Air quality</h3></div><i data-lucide="leaf"></i></div>
+            <div class="air-main"><div id="aqiValue" class="aqi-value">—</div><div><strong id="aqiLabel">Unavailable</strong><p id="aqiDescription" class="muted">Air quality data</p></div></div>
+            <div class="pollutants">
+              <div><span>PM2.5</span><strong id="pm25">—</strong></div><div><span>PM10</span><strong id="pm10">—</strong></div>
+              <div><span>O₃</span><strong id="o3">—</strong></div><div><span>NO₂</span><strong id="no2">—</strong></div>
+            </div>
+            <p class="tiny-note">Air quality values are provided by WeatherAPI. Index availability varies by location.</p>
+          </section>
+          <section class="panel sun-panel">
+            <div class="section-heading"><div><p class="eyebrow">DAYLIGHT</p><h3>Sunrise & sunset</h3></div><i data-lucide="sun"></i></div>
+            <div class="sun-track"><div class="sun-track-line"></div><span class="sun-dot"></span></div>
+            <div class="sun-times"><div><i data-lucide="sunrise"></i><span>Sunrise</span><strong id="sunriseLarge">—</strong></div><div><i data-lucide="sunset"></i><span>Sunset</span><strong id="sunsetLarge">—</strong></div></div>
+            <div class="day-length"><span>Day length</span><strong id="dayLength">—</strong></div>
+          </section>
+        </div>
+
+        <section id="alertsSection" class="panel alerts-panel" hidden>
+          <div class="section-heading"><div><p class="eyebrow">WEATHER ADVISORY</p><h3>Active alerts</h3></div><i data-lucide="alert-triangle"></i></div>
+          <div id="alertsList"></div>
+        </section>
+
+        <section class="section-block panel map-panel">
+          <div class="section-heading"><div><p class="eyebrow">EXPLORE THE AREA</p><h3>Weather map</h3></div><span class="subtle-label">CLICK MAP TO CHECK A LOCATION</span></div>
+          <div class="map-toolbar"><span><i data-lucide="map-pin"></i> <span id="mapCaption">Map centered on your searched city</span></span><div id="mapLayerControls" class="map-layer-controls"><button class="active" data-layer="clouds" type="button">Clouds</button><button data-layer="precipitation" type="button">Rain</button><button data-layer="temperature" type="button">Temperature</button></div></div>
+          <div id="map"></div>
+          <p class="tiny-note">Map tiles © OpenStreetMap contributors. Weather overlays depend on WeatherAPI map-tile access.</p>
+        </section>
+      </section>
+
+      <section class="extras-grid">
+        <article class="panel favorites-panel"><div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h3>Favorite places</h3></div><i data-lucide="bookmark"></i></div><div id="favoritesList" class="chip-list"><span class="empty-hint">Save cities you check often.</span></div></article>
+        <article class="panel recent-panel"><div class="section-heading"><div><p class="eyebrow">YOUR SEARCHES</p><h3>Recent places</h3></div><button id="clearRecent" class="text-button" type="button">Clear</button></div><div id="recentList" class="chip-list"><span class="empty-hint">Your recent searches appear here.</span></div></article>
+      </section>
+    </main>
+    <footer class="footer"><div class="footer-brand"><span class="brand-mark small"><i data-lucide="cloud-sun"></i></span><strong>weather<span class="brand-accent">finder</span></strong></div><p>Weather data by <a href="https://www.weatherapi.com/" target="_blank" rel="noreferrer">WeatherAPI</a> · Maps by <a href="https://www.openstreetmap.org/" target="_blank" rel="noreferrer">OpenStreetMap</a></p><p>Built with ☀️ by <a href="https://github.com/k-nilesh04" target="_blank" rel="noreferrer">K Nilesh</a></p></footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
 </html>
-
-
-
-
-
-
-
-
-
-
