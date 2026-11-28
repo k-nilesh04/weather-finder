@@ -38,23 +38,41 @@ function aqiInfo(index) {
   return [n,"Very unhealthy","Health alert: reduce outdoor exposure"];
 }
 function applyTemperatureTheme(celsius) {
-  const section = document.querySelector(".search-section");
-  const themes = ["weather-temp-freezing","weather-temp-cold","weather-temp-cool","weather-temp-mild","weather-temp-warm","weather-temp-hot","weather-temp-extreme"];
-  const darkPalettes = [["#397eaf","#173d61","#f7fcff","#d9efff"],["#397fa7","#204b6b","#f7fbff","#dceefa"],["#287f83","#174d55","#f3fffd","#d0f1ec"],["#39764f","#244d39","#f6fff7","#d9efdd"],["#a96b27","#67401f","#fffaf2","#f8e6c9"],["#b94f32","#6f2925","#fff8f4","#ffe0d5"],["#a93649","#5b1f35","#fff7f8","#ffdee5"]];
-  const lightPalettes = [["#d9efff","#b8d9f2","#173b58","#315b78"],["#dceefa","#bddced","#173b58","#315b78"],["#d8f2ef","#b6e0dc","#174b4d","#326b68"],["#e1f2df","#c6e4c5","#244b32","#426b4b"],["#fff0d5","#f4d4a7","#634019","#815b2d"],["#ffe3d8","#f3c1ae","#682d20","#884b38"],["#ffe0e7","#efbac7","#642538","#874256"]];
-  const index = celsius < 0 ? 0 : celsius < 10 ? 1 : celsius < 18 ? 2 : celsius < 25 ? 3 : celsius < 32 ? 4 : celsius < 40 ? 5 : 6;
-  const light = document.body.classList.contains("light");
-  const [startColor,endColor,ink,muted] = (light ? lightPalettes : darkPalettes)[index];
-  section.classList.remove(...themes);
-  section.classList.add(themes[index]);
-  section.style.setProperty("--temp-ink",ink);
-  section.style.setProperty("--temp-muted",muted);
-  section.style.background = "linear-gradient(115deg," + startColor + "," + endColor + ")";
-  section.style.borderColor = light ? ink + "33" : startColor + "99";
-  section.style.boxShadow = light ? "0 12px 30px rgba(35,65,90,.10),0 0 24px " + startColor + "66" : "0 14px 38px rgba(0,0,0,.18),0 0 30px " + startColor + "55";
-  section.dataset.temperature = String(Math.round(celsius));
-  section.dataset.colorMode = light ? "light" : "dark";
-  section.setAttribute("aria-label","Weather search area themed for " + Math.round(celsius) + " degrees Celsius");
+  const section=document.querySelector(".search-section");
+  const classes=["weather-temp-freezing","weather-temp-cold","weather-temp-cool","weather-temp-mild","weather-temp-warm","weather-temp-hot","weather-temp-extreme"];
+  const dark=[
+    ["#245f88","#102f4d","#f7fcff","#dcecf8","rgba(4,18,33,.48)","rgba(4,18,33,.28)","#f7fcff","#16344c"],
+    ["#245d7d","#12354f","#f7fbff","#dceefa","rgba(4,18,33,.48)","rgba(4,18,33,.28)","#f7fcff","#16344c"],
+    ["#17666c","#103e48","#f3fffd","#d7f4ef","rgba(3,23,28,.42)","rgba(3,23,28,.26)","#f5fffd","#12434a"],
+    ["#17613e","#0d3827","#f6fff7","#def1e3","rgba(4,23,13,.42)","rgba(4,23,13,.26)","#f7fff8","#16452e"],
+    ["#81521d","#482b12","#fffaf2","#f8e8ce","rgba(28,15,3,.35)","rgba(28,15,3,.22)","#fffaf2","#513315"],
+    ["#8f3f29","#4e211c","#fff8f4","#ffe2d8","rgba(34,9,5,.36)","rgba(34,9,5,.22)","#fff8f4","#5b2a20"],
+    ["#7e2d43","#401b31","#fff7f8","#ffe1e8","rgba(30,5,16,.38)","rgba(30,5,16,.24)","#fff7f8","#512235"]
+  ];
+  const light=[
+    ["#dcefff","#b9dbf1","#17364f","#3c5c76","rgba(255,255,255,.82)","rgba(255,255,255,.5)","#19476a","#ffffff"],
+    ["#d9edf9","#b8d9eb","#17364c","#3c5c74","rgba(255,255,255,.82)","rgba(255,255,255,.5)","#19476a","#ffffff"],
+    ["#d9f2ef","#b9e1dc","#164449","#376b68","rgba(255,255,255,.82)","rgba(255,255,255,.5)","#15575b","#ffffff"],
+    ["#e0f2e2","#c5e4cb","#204a30","#456d4d","rgba(255,255,255,.84)","rgba(255,255,255,.52)","#205b38","#ffffff"],
+    ["#fff0d6","#f3d4a8","#604019","#806039","rgba(255,255,255,.85)","rgba(255,255,255,.54)","#76501f","#ffffff"],
+    ["#ffe5dc","#f2c4b1","#612d20","#87513f","rgba(255,255,255,.85)","rgba(255,255,255,.54)","#873d28","#ffffff"],
+    ["#ffe3e9","#efbdca","#5f2638","#844759","rgba(255,255,255,.85)","rgba(255,255,255,.54)","#823248","#ffffff"]
+  ];
+  const i=celsius<0?0:celsius<10?1:celsius<18?2:celsius<25?3:celsius<32?4:celsius<40?5:6;
+  const p=(document.body.classList.contains("light")?light:dark)[i];
+  const [from,to,ink,muted,fieldBg,buttonBg,primaryBg,primaryInk]=p;
+  section.classList.remove(...classes); section.classList.add(classes[i]);
+  section.style.setProperty("--search-ink",ink);
+  section.style.setProperty("--search-muted",muted);
+  section.style.setProperty("--search-field-bg",fieldBg);
+  section.style.setProperty("--search-button-bg",buttonBg);
+  section.style.setProperty("--search-primary-bg",primaryBg);
+  section.style.setProperty("--search-primary-ink",primaryInk);
+  section.style.background="linear-gradient(115deg,"+from+","+to+")";
+  section.style.borderColor=buttonBg;
+  section.style.boxShadow=document.body.classList.contains("light")?"0 12px 30px rgba(35,65,90,.10)":"0 14px 38px rgba(0,0,0,.24)";
+  section.dataset.temperature=String(Math.round(celsius));
+  section.dataset.colorMode=document.body.classList.contains("light")?"light":"dark";
 }
 function renderCurrent(data) {
   const c=data.current, loc=data.location, today=data.forecast.forecastday[0], astro=today?.astro||{};
